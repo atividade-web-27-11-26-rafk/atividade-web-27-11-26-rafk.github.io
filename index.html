@@ -3,19 +3,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#f7f4fa">
+    <meta name="description" content="Organize suas tarefas com simplicidade.">
+    <title>Minhas tarefas</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='20' fill='%236750a4'/%3E%3Cellipse cx='32' cy='32' rx='29' ry='10' fill='none' stroke='%23eaddff' stroke-width='3' transform='rotate(-24 32 32)'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    Título:
-    <input type="text" placeholder="Nova tarefa" id="input_titulo">
-    Descrição:
-    <input type="text" placeholder="Descrição da tarefa" id="input_descricao">
-    Adicionar localização:
-    <input type="checkbox" id="input_localizacao">
-    <button id="adicionar">Adicionar tarefa</button>
-    <div id="lista_tarefas">
-    </div>
+    <main class="app">
+        <header class="app-header">
+            <div class="app-toolbar">
+                <button class="button button-tonal toolbar-button" id="alternar_tema" type="button" aria-pressed="false">
+                    <span id="icone_tema" aria-hidden="true">☾</span>
+                    <span id="texto_tema">Tema escuro</span>
+                </button>
+                <button class="button button-tonal toolbar-button" id="abrir_configuracoes" type="button" aria-haspopup="dialog" aria-controls="dialog_configuracoes">
+                    <span aria-hidden="true">⚙</span>
+                    Configurações
+                </button>
+            </div>
+            <div class="hero-row">
+                <div class="hero-copy">
+                    <span class="eyebrow">ORGANIZAÇÃO PESSOAL</span>
+                    <h1>Minhas tarefas</h1>
+                    <p>Um passo de cada vez. Registre o que precisa ser feito.</p>
+                </div>
+                <div class="planet-stage" id="planet-stage" aria-hidden="true">
+                    <canvas id="planet-canvas"></canvas>
+                </div>
+            </div>
+        </header>
+
+        <dialog class="settings-dialog" id="dialog_configuracoes" aria-labelledby="titulo_configuracoes">
+            <div class="dialog-heading">
+                <div>
+                    <span class="eyebrow">PREFERÊNCIAS</span>
+                    <h2 id="titulo_configuracoes">Configurações</h2>
+                </div>
+                <button class="icon-button" id="fechar_configuracoes" type="button" aria-label="Fechar configurações">×</button>
+            </div>
+            <p class="dialog-description">Personalize os avisos durante o uso.</p>
+            <label class="setting-row" for="config_sons">
+                <span class="setting-copy">
+                    <strong>Sons dos botões</strong>
+                    <span>Reproduzir um som ao interagir.</span>
+                </span>
+                <span class="setting-switch">
+                    <input type="checkbox" id="config_sons" checked>
+                    <span class="switch-track" aria-hidden="true"></span>
+                </span>
+            </label>
+            <label class="setting-row" for="config_vibracoes">
+                <span class="setting-copy">
+                    <strong>Vibrações</strong>
+                    <span>Vibrar em dispositivos compatíveis.</span>
+                </span>
+                <span class="setting-switch">
+                    <input type="checkbox" id="config_vibracoes" checked>
+                    <span class="switch-track" aria-hidden="true"></span>
+                </span>
+            </label>
+            <button class="button button-primary dialog-done" id="concluir_configuracoes" type="button">Concluir</button>
+        </dialog>
+
+        <section class="form-card" aria-labelledby="form-titulo">
+            <div class="section-heading">
+                <span class="section-icon" aria-hidden="true">＋</span>
+                <div>
+                    <h2 id="form-titulo">Nova tarefa</h2>
+                    <p>Preencha os detalhes para adicionar à sua lista.</p>
+                </div>
+            </div>
+
+            <form id="form_tarefa" novalidate>
+                <div class="field">
+                    <label for="input_titulo">Título</label>
+                    <input type="text" placeholder="Ex.: Comprar café" id="input_titulo" autocomplete="off" required>
+                </div>
+
+                <div class="field">
+                    <label for="input_descricao">Descrição <span>(opcional)</span></label>
+                    <textarea placeholder="Adicione mais detalhes" id="input_descricao" rows="3"></textarea>
+                </div>
+
+                <label class="location-option" for="input_localizacao">
+                    <input type="checkbox" id="input_localizacao">
+                    <span class="checkbox-control" aria-hidden="true"></span>
+                    <span class="location-copy">
+                        <strong>Adicionar minha localização</strong>
+                        <span>Seu navegador solicitará permissão.</span>
+                    </span>
+                </label>
+
+                <button class="button button-primary add-button" id="adicionar" type="submit">
+                    <span aria-hidden="true">＋</span>
+                    Adicionar tarefa
+                </button>
+            </form>
+        </section>
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+            <div class="tasks-heading">
+                <div>
+                    <span class="eyebrow">SEU DIA, NO SEU RITMO</span>
+                    <h2 id="tasks-heading">Sua lista</h2>
+                </div>
+                <span class="task-count" id="contador_tarefas" aria-live="polite">0 tarefas</span>
+            </div>
+            <div class="progress-card">
+                <div class="progress-labels">
+                    <span id="texto_progresso">0 de 0 tarefas concluídas</span>
+                    <span id="percentual_progresso">0%</span>
+                </div>
+                <div class="progress-track" id="barra_progresso" role="progressbar" aria-label="Progresso das tarefas concluídas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 de 0 tarefas concluídas">
+                    <div class="progress-fill" id="progresso_concluido"></div>
+                </div>
+            </div>
+            <div id="lista_tarefas" class="task-list">
+                <p class="empty-state">Suas tarefas adicionadas aparecerão aqui.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="avisos" role="status" aria-live="polite" aria-atomic="true"></div>
     <script src="script.js"></script>
+    <script type="module" src="planet.js"></script>
 </body>
 </html>
