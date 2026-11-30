@@ -8,12 +8,14 @@ if (starContext) {
     let width = 0;
     let height = 0;
     let animationFrame = 0;
+    const focalLength = 420;
 
     function createStar(initial = false) {
+        const z = initial ? Math.random() * 1000 + 1 : 1000;
         return {
-            x: (Math.random() - 0.5) * 1600,
-            y: (Math.random() - 0.5) * 1600,
-            z: initial ? Math.random() * 1000 + 1 : 1000,
+            x: (Math.random() - 0.5) * width * z / focalLength,
+            y: (Math.random() - 0.5) * height * z / focalLength,
+            z,
             size: Math.random() * 1.35 + 0.25,
             speed: Math.random() * 0.9 + 0.25,
             phase: Math.random() * Math.PI * 2,
@@ -62,7 +64,7 @@ if (starContext) {
                 star.z = 1000;
             }
 
-            const perspective = 420 / star.z;
+            const perspective = focalLength / star.z;
             const screenX = width / 2 + star.x * perspective + pointer.x * (1 - star.z / 1000);
             const screenY = height / 2 + star.y * perspective + pointer.y * (1 - star.z / 1000);
 
